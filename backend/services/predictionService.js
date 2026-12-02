@@ -1,7 +1,7 @@
 const fs = require('fs');
 const csv = require('csv-parser');
 const XLSX = require('xlsx');
-const { predictWithONNX, predictBulkWithONNX } = require('./mockMlService');
+const { ensureModelInitialized, predictWithONNX, predictBulkWithONNX } = require('./mockMlService');
 const logger = require('../utils/logger');
 
 // Expected feature order for the model
@@ -37,6 +37,8 @@ function featuresToObjectArray(features) {
  */
 async function predictSingle(features) {
   try {
+    await ensureModelInitialized();
+
     // Convert features to the required array format
     const featureArray = featuresToObjectArray(features);
     
@@ -62,6 +64,8 @@ async function predictSingle(features) {
  */
 async function predictBulkFromCSV(filePath) {
   try {
+    await ensureModelInitialized();
+
     const fileExtension = filePath.split('.').pop().toLowerCase();
     let rows = [];
 
@@ -241,7 +245,8 @@ async function predictLifestyleRisk(riskFactors) {
     
     return {
       risk_probability: parseFloat(probability.toFixed(2)),
-      risk_category: riskLevel
+      risk_category: riskLevel,
+      risk_level: riskLevel
     };
   } catch (error) {
     logger.error('Error in lifestyle risk prediction:', error);

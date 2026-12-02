@@ -1,5 +1,6 @@
 const Joi = require('joi');
 const { predictSingle, predictBulkFromCSV, predictLifestyleRisk } = require('../services/predictionService');
+const { getGlobalModelPackage } = require('../services/globalModelService');
 const logger = require('../utils/logger');
 
 // Feature validation schema
@@ -73,15 +74,17 @@ const riskPrediction = async (req, res) => {
       age, 
       bmi, 
       smoking, 
+      alcohol,
       alcohol_consumption, 
       physical_activity, 
       family_history, 
+      diet,
       diet_type 
     } = req.body;
     
-    // Map frontend parameter names to backend expected names
-    const alcohol = alcohol_consumption;
-    const diet = diet_type;
+    // Support both the current frontend field names and the older API field names.
+    const normalizedAlcohol = alcohol_consumption ?? alcohol;
+    const normalizedDiet = diet_type ?? diet;
 
     // Validate input
     const validAlcoholValues = ['none', 'light', 'moderate', 'heavy'];
@@ -92,10 +95,10 @@ const riskPrediction = async (req, res) => {
       typeof age !== 'number' || 
       typeof bmi !== 'number' || 
       typeof smoking !== 'boolean' || 
-      !validAlcoholValues.includes(alcohol) ||
+      !validAlcoholValues.includes(normalizedAlcohol) ||
       !validPhysicalActivityValues.includes(physical_activity) ||
       typeof family_history !== 'boolean' ||
-      !validDietValues.includes(diet)
+      !validDietValues.includes(normalizedDiet)
     ) {
       return res.status(400).json({ 
         error: 'Invalid input parameters',
@@ -108,10 +111,10 @@ const riskPrediction = async (req, res) => {
       age,
       bmi,
       smoking,
-      alcohol,
+      alcohol: normalizedAlcohol,
       physical_activity,
       family_history,
-      diet
+      diet: normalizedDiet
     });
     
     res.status(200).json(result);
@@ -121,8 +124,23 @@ const riskPrediction = async (req, res) => {
   }
 };
 
+/**
+ * Controller to serve the trained global model architecture, weights, biases,
+ * feature selection list, and StandardScaler parameters.
+ */
+const getModelWeights = async (req, res) => {
+  try {
+    const pkg = getGlobalModelPackage();
+    res.status(200).json(pkg);
+  } catch (error) {
+    logger.error('Error in getModelWeights:', error);
+    res.status(500).json({ error: 'Failed to retrieve global model weights' });
+  }
+};
+
 module.exports = {
   singlePrediction,
   bulkPrediction,
-  riskPrediction
+  riskPrediction,
+  getModelWeights
 };

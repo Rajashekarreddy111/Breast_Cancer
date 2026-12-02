@@ -4,9 +4,9 @@ const fs = require('fs');
 const logger = require('./logger');
 
 // Create uploads directory if it doesn't exist
-const uploadDir = 'uploads/';
+const uploadDir = path.resolve(__dirname, '../uploads');
 if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir);
+  fs.mkdirSync(uploadDir, { recursive: true });
   logger.info('Created uploads directory');
 }
 

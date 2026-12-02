@@ -1,0 +1,14 @@
+{
+  "name": "health-insight-predictor-deployment",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "postinstall": "npm --prefix server install && npm --prefix health-insight-predictor install",
+    "build": "npm --prefix health-insight-predictor run build",
+    "start": "node server/server.js",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix health-insight-predictor run dev",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix health-insight-predictor test"
+  }
+}
